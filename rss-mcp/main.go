@@ -335,6 +335,13 @@ type optionalURLArgs struct {
 
 type noArgs struct{}
 
+// noArgsSchema is the input schema for tools that take no arguments. Left to inference, the SDK
+// publishes {"type":"object"} with no "properties", which OpenAI-style tool-call grammars reject
+// ("properties must be an object"); an explicit empty map keeps every client happy.
+func noArgsSchema() map[string]any {
+	return map[string]any{"type": "object", "properties": map[string]any{}, "additionalProperties": false}
+}
+
 type addFeedArgs struct {
 	URL   string   `json:"url" jsonschema:"feed URL"`
 	Name  string   `json:"name,omitempty" jsonschema:"display name"`
@@ -562,9 +569,9 @@ func main() {
 	mcp.AddTool(server, &mcp.Tool{Name: "fetch_article_content", Description: "Fetch and extract article content from a URL, formatted as Markdown",
 		Annotations: readOnlyOpen}, fetchArticleContent)
 	mcp.AddTool(server, &mcp.Tool{Name: "refresh_all_feeds", Description: "Refresh headlines from all RSS feeds configured in feeds.config.json (or FEEDS_CONFIG env var path)",
-		Annotations: readOnlyOpen}, refreshAllFeeds)
+		InputSchema: noArgsSchema(), Annotations: readOnlyOpen}, refreshAllFeeds)
 	mcp.AddTool(server, &mcp.Tool{Name: "list_feeds", Description: "List all configured RSS feed sources",
-		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true, OpenWorldHint: boolPtr(false), IdempotentHint: true}}, listFeeds)
+		InputSchema: noArgsSchema(), Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true, OpenWorldHint: boolPtr(false), IdempotentHint: true}}, listFeeds)
 	mcp.AddTool(server, &mcp.Tool{Name: "add_feed", Description: "Add a new RSS feed source to the configured feed list",
 		Annotations: &mcp.ToolAnnotations{OpenWorldHint: boolPtr(false)}}, addFeed)
 	mcp.AddTool(server, &mcp.Tool{Name: "remove_feed", Description: "Remove an RSS feed source from the configured feed list",
