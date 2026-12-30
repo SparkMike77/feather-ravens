@@ -1,5 +1,7 @@
 # feather-ravens
 
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/Z3Z12C0H1I)
+
 Small standalone Go daemons ("Ravens") that each poll one news source on a schedule, pull headline
 summaries, and — for stories matching configured interests — fetch the full article text and post
 it onward as a JSON "candidate". One binary, one config file per source, no shared state between
